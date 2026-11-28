@@ -1,0 +1,94 @@
+{
+  "disk": { "capacity": "20GiB", "reserved": "1GiB" },
+  "thresholds": { "hard_available": "15%", "reclaim_goal": "20%" },
+  "images": [
+    {
+      "name": "registry.local/base:1",
+      "layers": [
+        { "digest": "l-os",    "size": "400MiB" },
+        { "digest": "l-jvm",   "size": "350MiB" }
+      ]
+    },
+    {
+      "name": "registry.local/api:3",
+      "layers": [
+        { "digest": "l-os",    "size": "400MiB" },
+        { "digest": "l-jvm",   "size": "350MiB" },
+        { "digest": "l-api3",  "size": "300MiB" }
+      ]
+    },
+    {
+      "name": "registry.local/api:2",
+      "layers": [
+        { "digest": "l-os",    "size": "400MiB" },
+        { "digest": "l-jvm",   "size": "350MiB" },
+        { "digest": "l-api2",  "size": "280MiB" }
+      ]
+    },
+    {
+      "name": "registry.local/worker:1",
+      "layers": [
+        { "digest": "l-os",    "size": "400MiB" },
+        { "digest": "l-jvm",   "size": "350MiB" },
+        { "digest": "l-worker","size": "900MiB" }
+      ]
+    },
+    {
+      "name": "registry.local/legacy-etl:9",
+      "layers": [
+        { "digest": "l-legacy","size": "700MiB" }
+      ]
+    }
+  ],
+  "pods": [
+    {
+      "uid": "pod-api-0", "name": "api", "namespace": "prod",
+      "eviction_rank": 2,
+      "containers": [
+        { "name": "api", "image": "registry.local/api:3",
+          "writable_size": "600MiB" }
+      ],
+      "ephemeral_usage": "200MiB"
+    },
+    {
+      "uid": "pod-api-1", "name": "api-canary", "namespace": "prod",
+      "eviction_rank": 1,
+      "containers": [
+        { "name": "api", "image": "registry.local/api:3",
+          "writable_size": "300MiB" }
+      ]
+    },
+    {
+      "uid": "pod-batch-0", "name": "batch-job", "namespace": "jobs",
+      "eviction_rank": 0,
+      "containers": [
+        { "name": "worker", "image": "registry.local/worker:1",
+          "writable_size": "250MiB" }
+      ],
+      "ephemeral_usage": "1.0GiB"
+    },
+    {
+      "uid": "pod-agent", "name": "node-agent", "namespace": "kube-system",
+      "eviction_rank": 3, "daemonset": true,
+      "containers": [
+        { "name": "agent", "image": "registry.local/api:2",
+          "writable_size": "50MiB" }
+      ]
+    }
+  ],
+  "events": [
+    { "tick": 1, "kind": "grow", "uid": "pod-batch-0", "delta": "9.0GiB" },
+    { "tick": 2, "kind": "grow", "uid": "pod-api-1", "delta": "2.5GiB" },
+    {
+      "tick": 3, "kind": "pull", "image": "registry.local/edge:1",
+      "optional": true,
+      "image_spec": {
+        "name": "registry.local/edge:1",
+        "layers": [
+          { "digest": "l-os",  "size": "400MiB" },
+          { "digest": "l-edge","size": "2.0GiB" }
+        ]
+      }
+    }
+  ]
+}

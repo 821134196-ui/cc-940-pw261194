@@ -1,0 +1,59 @@
+{
+  "disk": { "capacity": "10GiB", "reserved": "512MiB" },
+  "thresholds": { "hard_available": "10%", "reclaim_goal": "15%" },
+  "images": [
+    {
+      "name": "shared-base:1",
+      "layers": [
+        { "digest": "base-os",  "size": "1.5GiB" },
+        { "digest": "base-lib", "size": "1.0GiB" }
+      ]
+    },
+    {
+      "name": "service-a:1",
+      "layers": [
+        { "digest": "base-os",  "size": "1.5GiB" },
+        { "digest": "base-lib", "size": "1.0GiB" },
+        { "digest": "a-code",   "size": "400MiB" }
+      ]
+    },
+    {
+      "name": "service-b:1",
+      "layers": [
+        { "digest": "base-os",  "size": "1.5GiB" },
+        { "digest": "base-lib", "size": "1.0GiB" },
+        { "digest": "b-code",   "size": "350MiB" }
+      ]
+    }
+  ],
+  "pods": [
+    {
+      "uid": "pod-a", "name": "service-a", "namespace": "prod",
+      "eviction_rank": 1,
+      "containers": [
+        { "name": "app", "image": "service-a:1", "writable_size": "300MiB" }
+      ]
+    },
+    {
+      "uid": "pod-b", "name": "service-b", "namespace": "prod",
+      "eviction_rank": 0,
+      "containers": [
+        { "name": "app", "image": "service-b:1", "writable_size": "300MiB" }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "tick": 1, "kind": "pull", "image": "service-c:1", "optional": true,
+      "image_spec": {
+        "name": "service-c:1",
+        "layers": [
+          { "digest": "base-os",  "size": "1.5GiB" },
+          { "digest": "base-lib", "size": "1.0GiB" },
+          { "digest": "c-code",   "size": "1.8GiB" }
+        ]
+      }
+    },
+    { "tick": 2, "kind": "grow", "uid": "pod-b", "delta": "2.7GiB" }
+  ]
+}
